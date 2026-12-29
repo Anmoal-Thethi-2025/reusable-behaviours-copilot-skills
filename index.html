@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Study Guide: Designing Reusable Behavior with Skills in Microsoft Copilot Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing style) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --button-border-secondary: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-soft: #e6f0f3;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+      --error-soft: #fdecea;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e5f2ec;
+      --warning: #785008;
+      --warning-soft: #f5e6c4;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Code block surfaces */
+      --code-bg: #17181a;
+      --code-ink: #faf9f5;
+
+      /* Fonts (100% inline system stacks — zero external dependencies) */
+      --font-headline: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, sans-serif;
+      --font-label: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --card-shadow: 0 2px 6px rgba(23, 24, 26, 0.05);
+      --focus-ring: 2px solid var(--focus);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 3vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Font Awesome inline SVG helper */
+    .fa-icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      vertical-align: -0.125em;
+      flex-shrink: 0;
+    }
+    .fa-icon--sm { width: 0.875em; height: 0.875em; }
+    .fa-icon--lg { width: 1.25em; height: 1.25em; }
+    .icon-accent { color: var(--secondary); }
+    .icon-positive { color: var(--positive); }
+    .icon-warning { color: var(--tertiary); }
+    .icon-error { color: var(--error); }
+
+    /* Briefing Dossier Header & Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--card-border);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    h1.title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 68ch;
+      line-height: 1.45;
+    }
+    .prose-lead {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: var(--space-md) 0 0 0;
+    }
+
+    h2.section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    h3.sub-heading {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 0 0 var(--space-sm) 0;
+      line-height: 1.3;
+    }
+
+    /* Quick Jump Nav */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background-color: var(--surface-container);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Metrics Figure Cards */
+    .figure-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+    .figure-card .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-size: 2rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--secondary);
+      margin: var(--space-xs) 0;
+      line-height: 1.1;
+    }
+    .figure-card .caption {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background-color: var(--secondary); border-color: var(--secondary); }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--button-border-secondary);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container); border-color: var(--outline); }
+    .btn-secondary.is-active {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+    .btn-danger-outline {
+      background-color: var(--surface-container-low);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover {
+      background-color: var(--error-soft);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Callout / Sidebar boxes */
+    .aside-box {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      margin: var(--space-md) 0;
+    }
+    .aside-box--positive {
+      background-color: var(--positive-soft);
+      border-top-color: var(--positive);
+    }
+    .aside-box--warning {
+      background-color: var(--warning-soft);
+      border-top-color: var(--tertiary);
+    }
+    .aside-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Accordions */
+    .accordion-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .accordion-item {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+    }
+    .accordion-trigger {
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .accordion-trigger:hover {
+      background-color: var(--surface-container);
+    }
+    .accordion-trigger-main {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background-color: var(--secondary-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+    .accordion-chevron {
+      transition: transform var(--dur-short) var(--ease-out);
+      color: var(--on-surface-variant);
+    }
+    .accordion-trigger[aria-expanded="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-panel {
+      display: none;
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      border-top: var(--card-border);
+    }
+    .accordion-panel.is-open {
+      display: block;
+    }
+    .accordion-panel p, .accordion-panel ul, .accordion-panel ol {
+      max-width: 72ch;
+    }
+    .accordion-panel li {
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      margin: var(--space-md) 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Code blocks */
+    pre.code-block {
+      background-color: var(--code-bg);
+      color: var(--code-ink);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    code.inline-code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background-color: var(--surface-container);
+      padding: 0.1em 0.35em;
+      border-radius: var(--badge-radius);
+      color: var(--secondary);
+    }
+
+    /* Two-column comparison split inside accordions */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .compare-card {
+      background-color: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .compare-card h4 {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin: 0 0 var(--space-sm) 0;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Carousel */
+    .carousel-shell {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+    .carousel-steps-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .carousel-step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .carousel-step-btn:hover { background-color: var(--surface-container-high); }
+    .carousel-step-btn[aria-current="step"] {
+      background-color: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+    .carousel-viewport {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      min-height: 250px;
+    }
+    .carousel-slide-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .carousel-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background-color: var(--tertiary-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .carousel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--card-border);
+    }
+    .carousel-counter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Flipcards */
+    .flipcard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .flipcard-wrap {
+      container-type: inline-size;
+      perspective: 1100px;
+    }
+    .flipcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .flipcard-wrap.is-flipped .flipcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flipcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      box-shadow: var(--card-shadow);
+    }
+    .flipcard-face--back {
+      transform: rotateY(180deg);
+      background-color: var(--surface-container);
+      border-color: var(--secondary);
+    }
+    .flipcard-wrap.is-mastered .flipcard-face--front {
+      border-left: 4px solid var(--positive);
+    }
+    .flipcard-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .flipcard-badge-mastered {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--positive);
+      font-weight: 700;
+    }
+    .flipcard-prompt {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .flipcard-answer {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .flipcard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    /* Short-Answer Quiz & Essay Cards */
+    .question-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .question-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-shadow);
+    }
+    .question-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .question-title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+      line-height: 1.35;
+    }
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-xs);
+    }
+    .study-textarea, .search-input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      background-color: var(--background);
+      border: 1px solid var(--button-border-secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .study-textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .study-textarea:focus, .search-input:focus {
+      border-color: var(--secondary);
+    }
+    .field-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .sentence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.15rem var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .sentence-badge--ok {
+      background-color: var(--positive-soft);
+      color: var(--positive);
+    }
+    .sentence-badge--warn {
+      background-color: var(--warning-soft);
+      color: var(--tertiary);
+    }
+
+    /* Separate Answer Key Cards */
+    .answer-compare {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+    }
+    .answer-compare-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--secondary);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .model-answer-box {
+      background-color: var(--positive-soft);
+      border-left: 3px solid var(--positive);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+    }
+    .model-answer-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--positive);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Glossary */
+    .glossary-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .glossary-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .glossary-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .glossary-term {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .glossary-cat {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--secondary);
+      background-color: var(--secondary-soft);
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .glossary-def {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface);
+    }
+    .empty-state {
+      background-color: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: left;
+    }
+
+    /* Footer */
+    footer.page-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      margin-top: var(--space-xs);
+    }
+
+    /* Responsive adjustments */
+    @container (max-width: 340px) {
+      .flipcard-inner { min-height: 310px; }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .flipcard-inner { min-height: 295px; }
+      .carousel-shell, .question-card, .accordion-panel {
+        padding: var(--space-md);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .flipcard-wrap.is-flipped .flipcard-inner {
+        transform: none;
+      }
+      .flipcard-wrap.is-flipped .flipcard-face--front {
+        display: none;
+      }
+      .flipcard-wrap.is-flipped .flipcard-face--back {
+        transform: none;
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER / MASTHEAD -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">
+            <svg class="fa-icon fa-icon--sm" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M249.6 471.5c10.8 3.8 22.4-4.1 22.4-15.5V78.6c0-4.2-1.6-8.4-5-11C247.4 52 202.4 32 144 32C93.5 32 46.3 45.3 18.1 56.1C6.8 60.5 0 71.7 0 83.8V454.1c0 11.9 12.8 20.2 24.1 16.5C55.6 460.1 105.5 448 144 448c33.9 0 79 14 105.6 23.5zm76.8 0C353 462 398.1 448 432 448c38.5 0 88.4 12.1 119.9 22.6c11.3 3.8 24.1-4.6 24.1-16.5V83.8c0-12.1-6.8-23.3-18.1-27.6C529.7 45.3 482.5 32 432 32c-58.4 0-103.4 20-123 35.6c-3.3 2.6-5 6.8-5 11V456c0 11.4 11.7 19.3 22.4 15.5z"/></svg>
+            Study Guide
+          </span>
+          <span class="dossier-meta">Microsoft Copilot Studio · Reusable Skills Architecture</span>
+        </div>
+        <div class="progress-pill" id="overall-progress-pill" aria-live="polite">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 640 512"><path fill="currentColor" d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9v28.1c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5V291.9c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z"/></svg>
+          <span>0/10 Cards · 0/10 Quiz</span>
+        </div>
+      </div>
+
+      <h1 class="title">Designing Reusable Behavior with Skills in Copilot Studio</h1>
+      <p class="standfirst">A comprehensive review guide covering component selection, portable instruction authoring, SKILL.md and ZIP packaging, dual-signal orchestration, governance, and load-time troubleshooting.</p>
+      <p class="prose-lead">Rebuilding escalation policies or reporting routines inside each individual agent creates drift and slows teams down. On the Microsoft Copilot harness, <strong>skills</strong> solve this by encapsulating a repeatable task into a portable, self-contained module—guided by a model-facing routing description and Markdown instructions—that can be authored once, packaged cleanly, and shared across agents and environments.</p>
+
+      <nav class="jump-nav" aria-label="Study guide sections">
+        <a class="jump-link" href="#study-modules">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"/></svg>
+          1. Study Modules
+        </a>
+        <a class="jump-link" href="#lifecycle-carousel">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm50.7-186.9L162.4 380.6c-19.4 7.5-38.5-11.6-31-31l55.5-144.3c3.3-8.5 9.9-15.1 18.4-18.4l144.3-55.5c19.4-7.5 38.5 11.6 31 31L325.1 306.7c-3.2 8.5-9.9 15.1-18.4 18.4zM288 256a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+          2. Lifecycle Carousel
+        </a>
+        <a class="jump-link" href="#flipcards">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M142.9 142.9c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5c0 0 0 0 0 0H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5c7.7-21.8 20.2-42.3 37.8-59.8zM16 312v7.6 .7V440c0 9.7 5.8 18.5 14.8 22.2s19.3 1.7 26.2-5.2l41.6-41.6c87.6 86.5 228.7 86.2 315.8-1c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.2 62.2-162.7 62.5-225.3 1L185 329c6.9-6.9 8.9-17.2 5.2-26.2s-12.5-14.8-22.2-14.8H48.4h-.7H40c-13.3 0-24 10.7-24 24z"/></svg>
+          3. Flipcards
+        </a>
+        <a class="jump-link" href="#short-answer-quiz">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160V416c0 53 43 96 96 96H352c53 0 96-43 96-96V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96z"/></svg>
+          4. Short-Answer Quiz
+        </a>
+        <a class="jump-link" href="#answer-key">
+          <svg class="fa-icon fa-icon--sm icon-positive" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>
+          5. Answer Key
+        </a>
+        <a class="jump-link" href="#essay-questions">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM153 289l-31 31 31 31c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0L71 337c-9.4-9.4-9.4-24.6 0-33.9l48-48c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9zM265 255l48 48c9.4 9.4 9.4 24.6 0 33.9l-48 48c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"/></svg>
+          6. Essay Prompts
+        </a>
+        <a class="jump-link" href="#glossary">
+          <svg class="fa-icon fa-icon--sm icon-accent" aria-hidden="true" viewBox="0 0 448 512"><path fill="currentColor" d="M96 0C43 0 0 43 0 96V416c0 53 43 96 96 96H384h32c17.7 0 32-14.3 32-32s-14.3-32-32-32V384c17.7 0 32-14.3 32-32V32c0-17.7-14.3-32-32-32H384 96zm0 384H352v64H96c-17.7 0-32-14.3-32-32s14.3-32 32-32zm32-240c0-8.8 7.2-16 16-16H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16zm16 48H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg>
+          7. Glossary
+        </a>
+      </nav>
+    </header>
+
+    <!-- AT-A-GLANCE METRICS -->
+    <section aria-label="Architecture summary metrics">
+      <div class="figure-grid">
+        <div class="figure-card">
+          <div class="label-row">
+            <span>Harness Model</span>
+            <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M192 104.8c0-9.2-5.8-17.3-13.2-22.8C167.2 73.3 160 61.3 160 48c0-26.5 28.7-48 64-48s64 21.5 64 48c0 13.3-7.2 25.3-18.8 34c-7.4 5.5-13.2 13.6-13.2 22.8v0c0 12.8 10.4 23.2 23.2 23.2H336c26.5 0 48 21.5 48 48v56.8c0 12.8 10.4 23.2 23.2 23.2v0c9.2 0 17.3-5.8 22.8-13.2c8.7-11.6 20.7-18.8 34-18.8c26.5 0 48 28.7 48 64s-21.5 64-48 64c-13.3 0-25.3-7.2-34-18.8c-5.5-7.4-13.6-13.2-22.8-13.2v0c-12.8 0-23.2 10.4-23.2 23.2V464c0 26.5-21.5 48-48 48H279.2c-12.8 0-23.2-10.4-23.2-23.2v0c0-9.2 5.8-17.3 13.2-22.8c11.6-8.7 18.8-20.7 18.8-34c0-26.5-28.7-48-64-48s-64 21.5-64 48c0 13.3 7.2 25.3 18.8 34c7.4 5.5 13.2 13.6 13.2 22.8v0c0 12.8-10.4 23.2-23.2 23.2H48c-26.5 0-48-21.5-48-48V343.2C0 330.4 10.4 320 23.2 320v0c9.2 0 17.3 5.8 22.8 13.2C54.7 344.8 66.7 352 80 352c26.5 0 48-28.7 48-64s-21.5-64-48-64c-13.3 0-25.3 7.2-34 18.8C40.5 250.2 32.4 256 23.2 256v0C10.4 256 0 245.6 0 232.8V176c0-26.5 21.5-48 48-48H168.8c12.8 0 23.2-10.4 23.2-23.2v0z"/></svg>
+          </div>
+          <div class="value">06</div>
+          <p class="caption">Composable agent components (Instructions, Skills, Tools, Workflows, Knowledge, Connected Agents).</p>
+        </div>
+        <div class="figure-card">
+          <div class="label-row">
+            <span>Artifact Formats</span>
+            <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM96 48c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16h32c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zm-6.3 71.8c3.7-14 16.4-23.8 30.9-23.8h14.8c14.5 0 27.2 9.7 30.9 23.8l23.5 88.2c1.4 5.4 2.1 10.9 2.1 16.4c0 35.2-28.8 63.7-64 63.7s-64-28.5-64-63.7c0-5.5 .7-11.1 2.1-16.4l23.5-88.2zM112 336c-8.8 0-16 7.2-16 16s7.2 16 16 16h32c8.8 0 16-7.2 16-16s-7.2-16-16-16H112z"/></svg>
+          </div>
+          <div class="value">02</div>
+          <p class="caption">Upload packages: single <code>SKILL.md</code> file or ZIP bundle with root <code>SKILL.md</code>.</p>
+        </div>
+        <div class="figure-card">
+          <div class="label-row">
+            <span>Built-in File Skills</span>
+            <svg class="fa-icon icon-positive" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM153 289l-31 31 31 31c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0L71 337c-9.4-9.4-9.4-24.6 0-33.9l48-48c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9zM265 255l48 48c9.4 9.4 9.4 24.6 0 33.9l-48 48c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"/></svg>
+          </div>
+          <div class="value">07</div>
+          <p class="caption">Document formats analyzed natively: CSV, Word, HTML, Markdown, PDF, PPTX, Excel.</p>
+        </div>
+        <div class="figure-card">
+          <div class="label-row">
+            <span>Load-Time Checks</span>
+            <svg class="fa-icon icon-warning" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+          </div>
+          <div class="value">08</div>
+          <p class="caption">Common validation reasons a skill is silently skipped upon upload or save.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: STUDY MODULES (ACCORDIONS) -->
+    <section id="study-modules" aria-labelledby="study-modules-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 01</span>
+          <span class="dossier-meta">Core Curriculum · Interactive Accordions</span>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div>
+          <h2 class="section-heading" id="study-modules-heading">Structured Study Guide: Core Modules &amp; Appendices</h2>
+          <p class="prose-lead">Expand each module below to review architectural rules, authoring disciplines, packaging heuristics, and Copilot Studio troubleshooting matrices.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="setAllAccordions('study-accordions', true)">
+            <svg class="fa-icon fa-icon--sm" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+            Expand All
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="setAllAccordions('study-accordions', false)">
+            Collapse All
+          </button>
+        </div>
+      </div>
+
+      <div class="accordion-stack" id="study-accordions">
+
+        <!-- Module 01 -->
+        <article class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="true" aria-controls="mod-panel-1" onclick="toggleAccordion(this)">
+            <span class="accordion-trigger-main">
+              <span class="index-num">01</span>
+              <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M192 104.8c0-9.2-5.8-17.3-13.2-22.8C167.2 73.3 160 61.3 160 48c0-26.5 28.7-48 64-48s64 21.5 64 48c0 13.3-7.2 25.3-18.8 34c-7.4 5.5-13.2 13.6-13.2 22.8v0c0 12.8 10.4 23.2 23.2 23.2H336c26.5 0 48 21.5 48 48v56.8c0 12.8 10.4 23.2 23.2 23.2v0c9.2 0 17.3-5.8 22.8-13.2c8.7-11.6 20.7-18.8 34-18.8c26.5 0 48 28.7 48 64s-21.5 64-48 64c-13.3 0-25.3-7.2-34-18.8c-5.5-7.4-13.6-13.2-22.8-13.2v0c-12.8 0-23.2 10.4-23.2 23.2V464c0 26.5-21.5 48-48 48H279.2c-12.8 0-23.2-10.4-23.2-23.2v0c0-9.2 5.8-17.3 13.2-22.8c11.6-8.7 18.8-20.7 18.8-34c0-26.5-28.7-48-64-48s-64 21.5-64 48c0 13.3 7.2 25.3 18.8 34c7.4 5.5 13.2 13.6 13.2 22.8v0c0 12.8-10.4 23.2-23.2 23.2H48c-26.5 0-48-21.5-48-48V343.2C0 330.4 10.4 320 23.2 320v0c9.2 0 17.3 5.8 22.8 13.2C54.7 344.8 66.7 352 80 352c26.5 0 48-28.7 48-64s-21.5-64-48-64c-13.3 0-25.3 7.2-34 18.8C40.5 250.2 32.4 256 23.2 256v0C10.4 256 0 245.6 0 232.8V176c0-26.5 21.5-48 48-48H168.8c12.8 0 23.2-10.4 23.2-23.2v0z"/></svg>
+              <span>Units 1 &amp; 2: Positioning Skills in the Copilot Component Model</span>
+            </span>
+            <svg class="fa-icon accordion-chevron" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </button>
+          <div class="accordion-panel is-open" id="mod-panel-1">
+            <p>On the Microsoft Copilot harness, a <strong>skill</strong> is a portable, self-contained behavior module. Instead of duplicating escalation policies, reporting routines, or compliance checklists inside multiple agents—where small copy differences accumulate over time—you author the behavior once and attach it wherever needed.</p>
+
+            <h3 class="sub-heading">Three Runtime Parts of a Skill</h3>
+            <ul>
+              <li><strong>Name:</strong> A short, hyphenated identifier using lowercase letters, numbers, and hyphens (no leading or trailing hyphen; unique within an agent). Example: <code class="inline-code">customer-support-escalation</code>.</li>
+              <li><strong>Description:</strong> A one-line, <em>model-facing</em> summary used by the orchestrator at runtime to match incoming user requests and decide whether to route to the skill. Write it for orchestrator routing, not human documentation.</li>
+              <li><strong>Instructions:</strong> The Markdown body guiding the agent while the skill is active—covering task scope, step sequence, response formatting, edge cases, and relevant tools. Supporting files (scripts, templates, reference documents) may be bundled alongside in a package.</li>
+            </ul>
+
+            <h3 class="sub-heading">How Skills Fit Alongside Other Components</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>Runtime Contribution</th>
+                    <th>Where Behavior Lives</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Agent instructions</strong></td>
+                    <td>Default identity, tone, scope, and standing guidance</td>
+                    <td>Configured directly on the agent</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Skills</strong></td>
+                    <td>Reusable, task-specific behavior activated when a request matches</td>
+                    <td>A <code class="inline-code">SKILL.md</code> file or ZIP package</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tools</strong></td>
+                    <td>External action or operation invoked against a service</td>
+                    <td>Connector, API, or MCP server</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Workflows</strong></td>
+                    <td>Deterministic sequence of steps with defined inputs and outputs</td>
+                    <td>A workflow definition</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Knowledge</strong></td>
+                    <td>Domain information the agent grounds answers in</td>
+                    <td>A knowledge source</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Connected agents</strong></td>
+                    <td>Separately owned and published agent the main agent delegates to</td>
+                    <td>Another independent agent</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-card">
+                <h4>
+                  <svg class="fa-icon icon-positive" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></svg>
+                  When to Choose a Skill
+                </h4>
+                <ul>
+                  <li>Repeatable, task-specific pattern that must run consistently.</li>
+                  <li>Needs to activate only for a specific subset of requests rather than bloating general agent instructions.</li>
+                  <li>Stands to be reused across multiple agents, teams, or environments as one canonical version.</li>
+                </ul>
+              </div>
+              <div class="compare-card">
+                <h4>
+                  <svg class="fa-icon icon-error" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+                  When NOT to Choose a Skill
+                </h4>
+                <ul>
+                  <li><strong>One-off, single-agent rule:</strong> Use general <em>agent instructions</em>.</li>
+                  <li><strong>Single external action:</strong> Use a <em>tool</em> directly; wrapping one tool adds indirection without reuse value.</li>
+                  <li><strong>Strict, fixed I/O sequence:</strong> Use a <em>workflow</em>, which enforces sequence more strictly than Markdown.</li>
+                  <li><strong>Separately owned lifecycle:</strong> Delegate to a <em>connected agent</em> maintained independently by another team.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 02 -->
+        <article class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="mod-panel-2" onclick="toggleAccordion(this)">
+            <span class="accordion-trigger-main">
+              <span class="index-num">02</span>
+              <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160V416c0 53 43 96 96 96H352c53 0 96-43 96-96V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96z"/></svg>
+              <span>Unit 3: Adding, Authoring &amp; Refining Portable Skills</span>
+            </span>
+            <svg class="fa-icon accordion-chevron" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </button>
+          <div class="accordion-panel" id="mod-panel-2">
+            <p>Under the agent's <strong>Build &gt; Skills</strong> panel in Copilot Studio, agents on the Microsoft Copilot harness support three creation paths: <strong>Upload a skill</strong> (Markdown with YAML front matter or ZIP package), <strong>Create from blank</strong>, or <strong>Generate with AI</strong> (conversational builder with View/Download before clicking Add to agent).</p>
+
+            <h3 class="sub-heading">Two Failure Modes &amp; How to Fix Them</h3>
+            <p>Before trusting any pre-built or authored skill, test representative requests in the <strong>Preview</strong> tab. Nearly every defect maps cleanly to one of the two teaching objects:</p>
+            <div class="compare-grid">
+              <div class="compare-card">
+                <h4>
+                  <svg class="fa-icon icon-warning" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
+                  1. Routing / Activation Failure
+                </h4>
+                <p><strong>Symptom:</strong> The skill activates on requests it should not handle, or fails to activate on requests it should.</p>
+                <p><strong>Fix:</strong> Refine the <strong>description</strong>. Name the real user trigger surface (e.g., <em>"Handles monthly reporting requests, including generating summary tables and formatting them for stakeholder review."</em>) rather than just an internal label.</p>
+              </div>
+              <div class="compare-card">
+                <h4>
+                  <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M352 320c88.4 0 160-71.6 160-160c0-15.3-2.2-30.1-6.2-44.2c-3.1-10.8-16.4-13.2-24.3-5.3l-76.8 76.8c-3 3-7.1 4.7-11.3 4.7H336c-8.8 0-16-7.2-16-16V118.6c0-4.2 1.7-8.3 4.7-11.3l76.8-76.8c7.9-7.9 5.4-21.2-5.3-24.3C382.1 2.2 367.3 0 352 0C263.6 0 192 71.6 192 160c0 19.1 3.4 37.5 9.6 54.5L19.9 396.1c-26.5 26.5-26.5 69.5 0 96s69.5 26.5 96 0L297.5 310.4c17 6.2 35.4 9.6 54.5 9.6zM88 432a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg>
+                  2. Execution / Behavior Failure
+                </h4>
+                <p><strong>Symptom:</strong> The skill activates reliably, but the output uses the wrong format, skips steps, or mishandles edge cases.</p>
+                <p><strong>Fix:</strong> Refine the <strong>instructions</strong>. Edit the Markdown or <code class="inline-code">SKILL.md</code> locally and upload the updated file via the <strong>Replace</strong> option (under the <code class="inline-code">…</code> menu).</p>
+              </div>
+            </div>
+
+            <h3 class="sub-heading">Anatomy of Portable Instructions</h3>
+            <ul>
+              <li><strong>Task &amp; scope boundary:</strong> State what falls inside and outside the skill at the top.</li>
+              <li><strong>Step-by-step guidance:</strong> Inputs to collect upfront, checks to run, and branch logic.</li>
+              <li><strong>Response formatting requirements:</strong> Explicit headings, lists, tables, or code blocks so output stays uniform across agents.</li>
+              <li><strong>Edge cases:</strong> Missing inputs, out-of-scope requests, and human escalation triggers.</li>
+            </ul>
+            <div class="aside-box aside-box--positive">
+              <div class="aside-title">
+                <svg class="fa-icon fa-icon--sm icon-positive" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M272 384c9.6-31.9 29.5-59.1 49.2-86.2l0 0c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4l0 0c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z"/></svg>
+                Two Portability Disciplines
+              </div>
+              <p><strong>1. Restate assumed context:</strong> Tone, audience, or policy rules inherited from one host agent vanish when moved to another—declare them inside the skill.<br><strong>2. Avoid hard-coding host configuration:</strong> Name the skill after its <em>behavior</em> (not trigger phrase) and describe tool or knowledge needs generically.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 03 -->
+        <article class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="mod-panel-3" onclick="toggleAccordion(this)">
+            <span class="accordion-trigger-main">
+              <span class="index-num">03</span>
+              <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V160H256c-17.7 0-32-14.3-32-32V0H64zM256 0V128H384L256 0zM153 289l-31 31 31 31c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0L71 337c-9.4-9.4-9.4-24.6 0-33.9l48-48c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9zM265 255l48 48c9.4 9.4 9.4 24.6 0 33.9l-48 48c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l31-31-31-31c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0z"/></svg>
+              <span>Unit 4: Composing Tools &amp; Choosing SKILL.md vs. ZIP Packaging</span>
+            </span>
+            <svg class="fa-icon accordion-chevron" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </button>
+          <div class="accordion-panel" id="mod-panel-3">
+            <p>Skills do not replace tools or knowledge sources—they choreograph them. Naming a tool in plain language inside <code class="inline-code">## Steps</code> guarantees consistent tool selection instead of leaving the orchestrator to guess.</p>
+
+            <h3 class="sub-heading">Managing Tool Coupling &amp; Execution Cost</h3>
+            <ul>
+              <li><strong>The coupling risk:</strong> Hard-coding an internal tool name limits reuse solely to agents that expose that exact tool; agents lacking it will fail on that step or fall back unpredictably.</li>
+              <li><strong>Rule 1 — Reference by role:</strong> Prefer role-based phrasing (e.g., <em>"use the tool that retrieves support tickets"</em>) so other agents can satisfy the need with equivalent tools.</li>
+              <li><strong>Rule 2 — Disclose dependencies up front:</strong> State tool dependencies in the skill's <code class="inline-code">description</code> or opening instructions so makers know prerequisites before uploading.</li>
+              <li><strong>Cost implication (Copilot Credits):</strong> Each directed tool invocation adds an operation under usage-based billing. Scope tool calls strictly to what the task requires.</li>
+            </ul>
+
+            <h3 class="sub-heading">Canonical SKILL.md Structure</h3>
+            <p>Only <code class="inline-code">name</code> and <code class="inline-code">description</code> in YAML front matter are required schema fields; <code class="inline-code">## Task</code>, <code class="inline-code">## Steps</code>, and <code class="inline-code">## Edge cases</code> are recommended conventions.</p>
+<pre class="code-block">---
+name: monthly-report-generator
+description: Handles monthly reporting requests, including generating summary tables and formatting them for stakeholder review.
+---
+## Task
+Generate a monthly summary report from the data the user provides.
+
+## Steps
+1. Confirm the reporting period with the user.
+2. Ask which stakeholder audience the report is for.
+3. Generate the summary table in the format requested.
+
+## Edge cases
+If the user hasn't provided the underlying data, request it before continuing.</pre>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Criterion</th>
+                    <th>Single <code class="inline-code">SKILL.md</code> File</th>
+                    <th>ZIP Package</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Use when</strong></td>
+                    <td>Behavior lives entirely in Markdown instructions + host agent's existing components.</td>
+                    <td>Skill ships supporting files: report/prompt templates, checklists, scripts, or reference policies.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Required structure</strong></td>
+                    <td>UTF-8 Markdown file with YAML front matter (<code class="inline-code">name</code>, <code class="inline-code">description</code>).</td>
+                    <td>Must contain <code class="inline-code">SKILL.md</code> at the ZIP root plus referenced files.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Portability &amp; updates</strong></td>
+                    <td>Highest portability: easy to inspect in any text editor, share in chat/repos, and replace in one step.</td>
+                    <td>Higher maintenance: adopting agents need all supporting files, and updates require re-exporting and replacing the entire ZIP.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <!-- Module 04 -->
+        <article class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="mod-panel-4" onclick="toggleAccordion(this)">
+            <span class="accordion-trigger-main">
+              <span class="index-num">04</span>
+              <svg class="fa-icon icon-accent" aria-hidden="true" viewBox="0 0 448 512"><path fill="currentColor" d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></svg>
+              <span>Unit 5: Dual-Signal Routing, Testing &amp; Organizational Reuse</span>
+            </span>
+            <svg class="fa-icon accordion-chevron" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </button>
+          <div class="accordion-panel" id="mod-panel-4">
+            <h3 class="sub-heading">Dual-Signal Routing at Runtime</h3>
+            <p>A skill's <code class="inline-code">description</code> is always the <strong>primary signal</strong> for the orchestrator. When a skill's scope overlaps with the host agent's default guidance or competing tools, add an explicit mention in the <strong>agent's own instructions</strong> as a <strong>secondary signal</strong> to resolve ambiguity—for example: <em>"When a user asks about monthly reporting, activate the <code class="inline-code">monthly-report-generator</code> skill..."</em></p>
+
+            <h3 class="sub-heading">Testing in the Host Agent (Preview Tab)</h3>
+            <p>A skill tested in isolation can behave differently once competing skills, tools, and instructions share the request space. Always test inside the host agent's <strong>Preview</strong> tab:</p>
+            <ul>
+              <li><strong>Over-activation (false positives):</strong> Description is too broad or overlaps another component &rarr; tighten the description to name the exact request shape.</li>
+              <li><strong>Under-activation (false negatives):</strong> Description is too narrow, misses user vocabulary, or is outweighed by another component &rarr; broaden description with real phrasing or add an explicit agent-instruction reference.</li>
+              <li><strong>Diagnostic rule:</strong> Edit the <em>description first</em> for any activation issue; edit <em>instructions</em> only when activation works properly but execution fails.</li>
+            </ul>
+
+            <h3 class="sub-heading">Planning Reuse Across Agents &amp; Environments</h3>
+            <p>Because skills contain no environment-specific packaging, the same <code class="inline-code">SKILL.md</code> or ZIP uploads to any Microsoft Copilot harness agent across environments via the <strong>download-and-upload cycle</strong>. Because each host agent stores its own copy, organizational reuse relies on two governance patterns and three promotion criteria:</p>
+            <ul>
+              <li><strong>Shared skill library:</strong> A versioned repository or shared drive holding the canonical <code class="inline-code">SKILL.md</code> / ZIP files.</li>
+              <li><strong>Skill catalog with named owners:</strong> Tracks the owning team, consuming agents, and canonical description for each promoted skill.</li>
+              <li><strong>Three promotion criteria:</strong> (1) <em>Reuse target</em> (at least two agents genuinely need it); (2) <em>Portability of dependencies</em> (generic roles rather than internal names); (3) <em>Owner and maintenance cadence</em> (a team committed to updating the canonical version).</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Module 05: Appendices -->
+        <article class="accordion-item">
+          <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="mod-panel-5" onclick="toggleAccordion(this)">
+            <span class="accordion-trigger-main">
+              <span class="index-num">05</span>
+              <svg class="fa-icon icon-warning" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>
+              <span>Appendices: Harnesses, Built-in Skills, Sharing &amp; Load-Time Troubleshooting</span>
+            </span>
+            <svg class="fa-icon accordion-chevron" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg>
+          </button>
+          <div class="accordion-panel" id="mod-panel-5">
+            <h3 class="sub-heading">Harness Architecture &amp; Progressive Disclosure</h3>
+            <p>Skills follow an open specification implementing a <strong>progressive disclosure pattern</strong>: agents load only the context they need, when they need it. Note the distinction between harnesses in Copilot Studio:</p>
+            <ul>
+              <li><strong>Microsoft Copilot harness:</strong> Uses <code class="inline-code">name</code>, <code class="inline-code">description</code>, and Markdown <code class="inline-code">instructions</code> (upload, create from blank, or generate with AI). Includes built-in document/data skills for <strong>CSV</strong> (<code class="inline-code">.csv</code>), <strong>Word</strong> (<code class="inline-code">.docx</code>), <strong>HTML</strong> (<code class="inline-code">.html</code>, <code class="inline-code">.htm</code>), <strong>Markdown</strong> (<code class="inline-code">.md</code>), <strong>PDF</strong> (<code class="inline-code">.pdf</code>), <strong>PowerPoint</strong> (<code class="inline-code">.pptx</code>), and <strong>Excel</strong> (<code class="inline-code">.xlsx</code>), plus the Copilot Studio built-in skill (Frontier) for managing artifacts in Copilot Cowork.</li>
+              <li><strong>Customer Conversation harness:</strong> Supports two skill types—<strong>Generative</strong> skills (Markdown instructions reasoned over dynamically) and <strong>Topic</strong> skills (deterministic, authored flows edited on the topic canvas).</li>
+            </ul>
+
+            <h3 class="sub-heading">Managing, Deleting &amp; Preview Sharing</h3>
+            <ul>
+              <li><strong>Delete safeguard:</strong> Deleting permanently removes a skill from that agent—always <strong>download</strong> it first if you might need it later.</li>
+              <li><strong>Browse skills (preview):</strong> Adds a snapshot of a shared skill while keeping a reference to the original so the agent receives update notifications when the owner publishes changes.</li>
+              <li><strong>Share (preview):</strong> Share privately (<em>Only you</em>) or with specific users/groups. If you edit a shared skill later, you must <strong>share it again</strong> to push the new version.</li>
+            </ul>
+
+            <h3 class="sub-heading">Load-Time Troubleshooting Matrix (8 Silent Skip Causes)</h3>
+            <p>If an uploaded skill fails a load-time check, Copilot Studio still loads the rest of the agent but skips the faulty skill:</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Reason</th>
+                    <th>What It Means</th>
+                    <th>How to Fix It</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Invalid YAML frontmatter</strong></td>
+                    <td>The <code class="inline-code">---</code> block at the top of <code class="inline-code">SKILL.md</code> is not valid YAML.</td>
+                    <td>Quote string values containing colons or YAML metacharacters (e.g., <code class="inline-code">description: "My: skill"</code>) and verify key-value pairs.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Missing name</strong></td>
+                    <td>Front matter lacks a non-empty <code class="inline-code">name:</code> value.</td>
+                    <td>Add <code class="inline-code">name: &lt;skill-name&gt;</code> using valid hyphenated lowercase syntax.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Missing description</strong></td>
+                    <td>Front matter lacks a non-empty <code class="inline-code">description:</code> value.</td>
+                    <td>Add <code class="inline-code">description: &lt;one-line summary&gt;</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Description too long</strong></td>
+                    <td>Effective description exceeds the model-facing catalog limit.</td>
+                    <td>Shorten the description to a concise single line summarizing purpose and trigger surface.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Duplicate skill name</strong></td>
+                    <td>Two skills in the same agent share the same folder/skill name.</td>
+                    <td>Rename one skill so every skill inside the agent is unique.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Unreadable SKILL.md</strong></td>
+                    <td>File could not be read, usually due to non-UTF-8 encoding.</td>
+                    <td>Re-save <code class="inline-code">SKILL.md</code> as <strong>UTF-8 without a byte-order mark (BOM)</strong> and re-upload.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Resource file wasn't written</strong></td>
+                    <td>One or more supporting files in a package failed to write (partial load alters runtime behavior).</td>
+                    <td>Re-export the package, verify all files are readable, and re-upload to restore the full set.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Skill package rejected</strong></td>
+                    <td>The package failed structural validation during installation.</td>
+                    <td>Re-export from a working editor and retry; if a formerly valid package fails, contact your administrator.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- SECTION 02: INTERACTIVE LIFECYCLE CAROUSEL -->
+    <section id="lifecycle-carousel" aria-labelledby="carousel-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 02</span>
+          <span class="dossier-meta">Interactive Walkthrough · 6-Stage Carousel</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="carousel-heading">End-to-End Skill Engineering Lifecycle</h2>
+      <p class="prose-lead">Step through the six stages of designing, packaging, validating, and governing a reusable Copilot Studio skill.</p>
+
+      <div class="carousel-shell">
+        <div class="carousel-steps-bar" id="carousel-steps-bar" role="tablist" aria-label="Skill lifecycle stages"></div>
+        <div class="carousel-viewport" id="carousel-viewport" aria-live="polite"></div>
+        <div class="carousel-controls">
+          <button type="button" class="btn btn-secondary" id="carousel-prev-btn" onclick="stepCarousel(-1)">
+            <svg class="fa-icon fa-icon--sm" aria-hidden="true" viewBox="0 0 320 512"><path fill="currentColor" d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg>
+            Previous Stage
+          </button>
+          <span class="carousel-counter" id="carousel-counter">Stage 01 of 06</span>
+          <button type="button" class="btn btn-primary" id="carousel-next-btn" onclick="stepCarousel(1)">
+            Next Stage
+            <svg class="fa-icon fa-icon--sm" aria-hidden="true" viewBox="0 0 320 512"><path fill="currentColor" d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: INTERACTIVE FLIPCARDS -->
+    <section id="flipcards" aria-labelledby="flipcards-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 03</span>
+          <span class="dossier-meta">Active Recall · Interactive Flipcards</span>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div>
+          <h2 class="section-heading" id="flipcards-heading">Concept &amp; Diagnostic Flipcards</h2>
+          <p class="prose-lead">Test your intuition before revealing each answer. Mark cards as mastered to track what you have locked in.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="flipAllCards(false)">Reset Card Faces</button>
+        </div>
+      </div>
+
+      <div class="flipcard-grid" id="flipcard-grid"></div>
+    </section>
+
+    <!-- SECTION 04: SHORT-ANSWER QUIZ (10 QUESTIONS) -->
+    <section id="short-answer-quiz" aria-labelledby="quiz-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 04</span>
+          <span class="dossier-meta">Knowledge Check · 10 Short-Answer Questions</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="quiz-heading">Short-Answer Quiz (Target: 2–3 Sentences Each)</h2>
+      <p class="prose-lead">Draft a concise 2–3 sentence response for each question below. Your drafts save automatically, and the live counter tracks sentence count before you compare against the separate Answer Key in Section 05.</p>
+
+      <div class="question-stack" id="quiz-container"></div>
+    </section>
+
+    <!-- SECTION 05: SEPARATE ANSWER KEY -->
+    <section id="answer-key" aria-labelledby="answer-key-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 05</span>
+          <span class="dossier-meta">Separate Answer Key · Model 2–3 Sentence Responses</span>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div>
+          <h2 class="section-heading" id="answer-key-heading">Separate Answer Key (Questions 01–10)</h2>
+          <p class="prose-lead">Reveal individual answers or expand the entire key to compare model responses side-by-side with your drafted answers.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" onclick="setAllAccordions('answer-key-stack', true)">Reveal All Answers</button>
+          <button type="button" class="btn btn-secondary" onclick="setAllAccordions('answer-key-stack', false)">Hide All Answers</button>
+        </div>
+      </div>
+
+      <div class="accordion-stack" id="answer-key-stack"></div>
+    </section>
+
+    <!-- SECTION 06: FIVE ESSAY FORMAT QUESTIONS -->
+    <section id="essay-questions" aria-labelledby="essay-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 06</span>
+          <span class="dossier-meta">Deep Synthesis · 5 Essay Prompts &amp; Key Considerations</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="essay-heading">Essay Format Questions &amp; Draft Key Considerations</h2>
+      <p class="prose-lead">Use these five long-form prompts to synthesize architecture, portability, routing, and governance concepts. Open each prompt's considerations panel to review essential points your essay should cover.</p>
+
+      <div class="question-stack" id="essay-container"></div>
+    </section>
+
+    <!-- SECTION 07: COMPREHENSIVE GLOSSARY -->
+    <section id="glossary" aria-labelledby="glossary-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Section 07</span>
+          <span class="dossier-meta">Reference Index · Comprehensive Glossary</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" id="glossary-heading">Comprehensive Glossary of Key Terms</h2>
+      <p class="prose-lead">Search or filter all 28 core terms from the module units and Copilot Studio technical documentation.</p>
+
+      <div class="glossary-controls">
+        <div>
+          <label class="field-label" for="glossary-search">Search glossary terms or definitions</label>
+          <input type="search" id="glossary-search" class="search-input" placeholder="e.g., YAML, orchestrator, Topic skill, UTF-8…" oninput="updateGlossaryFilter()">
+        </div>
+        <div class="btn-group" id="glossary-category-bar" role="group" aria-label="Filter glossary by category"></div>
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="page-footer">
+      <div>
+        <strong>Sources:</strong> Microsoft Learn Training Module — <em>Design reusable behavior with skills in Copilot Studio</em> (Units 01–07) and Microsoft Copilot Studio Documentation Appendices (<em>Skills overview for agents</em>, <em>Create a skill for an agent</em>, <em>Add and manage an uploaded skill</em>, and <em>Manage and delete skills in an agent</em>).
+      </div>
+      <div>
+        <button type="button" class="btn btn-danger-outline" id="reset-progress-btn" onclick="handleResetProgress(this)">
+          <svg class="fa-icon fa-icon--sm" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M142.9 142.9c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5c0 0 0 0 0 0H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5c7.7-21.8 20.2-42.3 37.8-59.8zM16 312v7.6 .7V440c0 9.7 5.8 18.5 14.8 22.2s19.3 1.7 26.2-5.2l41.6-41.6c87.6 86.5 228.7 86.2 315.8-1c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.2 62.2-162.7 62.5-225.3 1L185 329c6.9-6.9 8.9-17.2 5.2-26.2s-12.5-14.8-22.2-14.8H48.4h-.7H40c-13.3 0-24 10.7-24 24z"/></svg>
+          Reset Study Progress
+        </button>
+        <div class="inline-status" id="reset-status-msg" aria-live="polite"></div>
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ================================================================
+       INLINE FONT AWESOME SVG PATH REGISTRY (Zero external dependencies)
+       ================================================================ */
+    const FA_PATHS = {
+      check: { vb: `0 0 512 512`, d: `M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z` },
+      rotate: { vb: `0 0 512 512`, d: `M142.9 142.9c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5c0 0 0 0 0 0H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5c7.7-21.8 20.2-42.3 37.8-59.8zM16 312v7.6 .7V440c0 9.7 5.8 18.5 14.8 22.2s19.3 1.7 26.2-5.2l41.6-41.6c87.6 86.5 228.7 86.2 315.8-1c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.2 62.2-162.7 62.5-225.3 1L185 329c6.9-6.9 8.9-17.2 5.2-26.2s-12.5-14.8-22.2-14.8H48.4h-.7H40c-13.3 0-24 10.7-24 24z` },
+      bulb: { vb: `0 0 384 512`, d: `M272 384c9.6-31.9 29.5-59.1 49.2-86.2l0 0c5.2-7.1 10.4-14.2 15.4-21.4c19.8-28.5 31.4-63 31.4-100.3C368 78.8 289.2 0 192 0S16 78.8 16 176c0 37.3 11.6 71.9 31.4 100.3c5 7.2 10.2 14.3 15.4 21.4l0 0c19.8 27.1 39.7 54.4 49.2 86.2H272zM192 512c44.2 0 80-35.8 80-80V416H112v16c0 44.2 35.8 80 80 80zM112 176c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.9 50.1-112 112-112c8.8 0 16 7.2 16 16s-7.2 16-16 16c-44.2 0-80 35.8-80 80z` },
+      chevronDown: { vb: `0 0 512 512`, d: `M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z` },
+      eye: { vb: `0 0 576 512`, d: `M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z` },
+      warn: { vb: `0 0 512 512`, d: `M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z` },
+      compass: { vb: `0 0 512 512`, d: `M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm50.7-186.9L162.4 380.6c-19.4 7.5-38.5-11.6-31-31l55.5-144.3c3.3-8.5 9.9-15.1 18.4-18.4l144.3-55.5c19.4-7.5 38.5 11.6 31 31L325.1 306.7c-3.2 8.5-9.9 15.1-18.4 18.4zM288 256a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z` },
+      search: { vb: `0 0 512 512`, d: `M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z` }
+    };
+
+    function faSvg(name, extraClass) {
+      const icon = FA_PATHS[name] || FA_PATHS.compass;
+      const cls = extraClass ? `fa-icon ${extraClass}` : `fa-icon`;
+      return `<svg class="${cls}" aria-hidden="true" viewBox="${icon.vb}"><path fill="currentColor" d="${icon.d}"/></svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    /* ================================================================
+       CONTENT DATA (100% Grounded in User Sources)
+       ================================================================ */
+    const LIFECYCLE_STAGES = [
+      {
+        num: `01`,
+        label: `Stage 1 · Position`,
+        title: `Validate Fit in the Component Model`,
+        summary: `Confirm that the behavior is a repeatable, task-specific pattern needed across more than one agent—not a one-off instruction, single external action, deterministic workflow, or independently owned connected agent.`,
+        bullets: [
+          `Good fit: escalation flows, monthly summary reporting, or compliance checklists shared across teams.`,
+          `Avoid wrapping a single connector/API call in a skill; expose a Tool directly instead.`,
+          `Avoid encoding strict, fixed input/output pipelines in Markdown when a Workflow is needed.`
+        ],
+        cue: `Ask: Will at least two agents reuse this behavior, or does it need isolated activation for a subset of requests?`
+      },
+      {
+        num: `02`,
+        label: `Stage 2 · Name & Route`,
+        title: `Author Behavior-Focused Name & Routing Description`,
+        summary: `Define a unique, hyphenated lowercase name describing the behavior (not a trigger phrase) and a crisp one-line, model-facing description covering real user phrasing.`,
+        bullets: [
+          `Name rules: lowercase letters, numbers, and hyphens only; no leading or trailing hyphen; unique per agent.`,
+          `Description job: the orchestrator's primary signal for deciding when to activate the skill.`,
+          `Include both the task and the trigger surface so real user queries match reliably.`
+        ],
+        cue: `Weak: "generate-monthly-report". Strong: "Handles monthly reporting requests, including generating summary tables and formatting them for stakeholder review."`
+      },
+      {
+        num: `03`,
+        label: `Stage 3 · Instruct`,
+        title: `Write Self-Contained, Portable Instructions`,
+        summary: `Structure the Markdown body with scope boundaries, step-by-step actions, response formatting, and edge cases—while restating assumed context and referencing tools by role.`,
+        bullets: [
+          `Restate tone, audience, and policy inside the skill—assumptions from a host agent do not survive export.`,
+          `Reference tools by role ("use the tool that retrieves support tickets") instead of hard-coded internal names.`,
+          `List any required tool dependencies in the description or opening instructions so makers know before uploading.`
+        ],
+        cue: `Keep tool invocations scoped strictly to what the task requires; each tool call adds operation cost (Copilot Credits).`
+      },
+      {
+        num: `04`,
+        label: `Stage 4 · Package`,
+        title: `Select SKILL.md or ZIP & Pass Load-Time Checks`,
+        summary: `Ship a single SKILL.md file for pure-instruction skills, or a ZIP package with SKILL.md at the root whenever the instructions rely on supporting templates, scripts, or reference documents.`,
+        bullets: [
+          `Save SKILL.md as UTF-8 without a byte-order mark (BOM) to prevent unreadable file skips.`,
+          `Quote YAML front matter values that contain colons or special metacharacters.`,
+          `Account for ZIP maintenance overhead: every consuming agent needs all supporting files kept in sync.`
+        ],
+        cue: `Heuristic: Start with a single SKILL.md file; move to a ZIP only when external supporting files are truly required.`
+      },
+      {
+        num: `05`,
+        label: `Stage 5 · Test & Refine`,
+        title: `Test Activation in the Host Agent's Preview Tab`,
+        summary: `Verify the skill alongside competing skills, tools, and agent instructions inside the host agent's Preview tab, separating routing defects from execution defects.`,
+        bullets: [
+          `Wrong trigger (fires too often or never fires) -> refine the skill description first.`,
+          `Right trigger, wrong output (bad format, missed step, flawed edge case) -> refine the instructions.`,
+          `If overlap persists with default agent guidance, add a secondary explicit mention in the host agent's instructions.`
+        ],
+        cue: `To update an uploaded skill, edit the source file locally and apply the Replace option under the skill's (…) menu.`
+      },
+      {
+        num: `06`,
+        label: `Stage 6 · Reuse & Govern`,
+        title: `Distribute & Maintain a Canonical Source of Truth`,
+        summary: `Distribute the skill across same or different environments via download-and-upload (or preview Share/Browse), backed by a shared library and named owner.`,
+        bullets: [
+          `Download produces the portable SKILL.md (or ZIP) with no environment-specific packaging required.`,
+          `Maintain a Shared Skill Library (canonical versioned files) and a Skill Catalog listing owner, consuming agents, and description.`,
+          `Promote only skills with a multi-agent reuse target, portable dependencies, and a committed owner.`
+        ],
+        cue: `Remember: Deleting a skill removes it permanently from that agent—always download a backup first if needed.`
+      }
+    ];
+
+    const FLIPCARDS_DATA = [
+      {
+        id: `fc1`,
+        category: `Component Selection`,
+        front: `Why is wrapping a single external API or connector operation inside a skill considered an anti-pattern?`,
+        back: `A single external action is served directly by a Tool. Wrapping one tool in a skill adds indirection without adding reuse value; skills add value when orchestrating multi-step behavior, formatting, and edge cases.`
+      },
+      {
+        id: `fc2`,
+        category: `Component Selection`,
+        front: `When should you build a Workflow (or Topic skill) instead of a Markdown skill?`,
+        back: `Choose a Workflow when the behavior is a fixed, deterministic sequence with strictly defined inputs and outputs that must execute identically every time—stricter than Markdown instructions can enforce.`
+      },
+      {
+        id: `fc3`,
+        category: `Component Selection`,
+        front: `What distinguishes a Skill from a Connected Agent?`,
+        back: `A Skill is a portable file/package copied into each host agent. A Connected Agent is a separately owned, maintained, and published agent with its own lifecycle that your main agent delegates work to.`
+      },
+      {
+        id: `fc4`,
+        category: `Routing & Authoring`,
+        front: `Who is the primary audience for a skill's description field, and why does that change how you write it?`,
+        back: `The description is model-facing—the orchestrator matches user requests against it at runtime. Write it as a single concise line naming both the task and real user trigger phrasings, not an internal code label.`
+      },
+      {
+        id: `fc5`,
+        category: `Diagnostics`,
+        front: `Your skill never triggers on relevant requests—or triggers on unrelated ones. Which part do you edit first?`,
+        back: `Refine the description first. Activation failures mean the orchestrator lacks a clear routing signal; tighten overly broad descriptions or broaden overly narrow vocabulary.`
+      },
+      {
+        id: `fc6`,
+        category: `Diagnostics`,
+        front: `Your skill activates on the right requests, but omits a required table and mishandles missing inputs. What needs fixing?`,
+        back: `Refine the Markdown instructions (and use Replace to upload the update). Activation is already working; the agent needs clearer step-by-step guidance, formatting rules, and edge-case handling.`
+      },
+      {
+        id: `fc7`,
+        category: `Portability`,
+        front: `How do you keep a skill portable if it relies on an external tool?`,
+        back: `Reference tools by role (e.g., "the tool that retrieves support tickets") rather than hard-coded internal names, and state tool dependencies in the description or opening instructions so makers know before upload.`
+      },
+      {
+        id: `fc8`,
+        category: `Packaging`,
+        front: `What is the practical heuristic for choosing between a single SKILL.md file and a ZIP package?`,
+        back: `Ship a single SKILL.md whenever the behavior lives entirely in Markdown instructions. Switch to a ZIP (with SKILL.md at the root) only when bundling referenced templates, scripts, or policy documents.`
+      },
+      {
+        id: `fc9`,
+        category: `Orchestration`,
+        front: `When should the host agent's own instructions explicitly name a skill?`,
+        back: `Use an explicit mention in agent instructions as a secondary signal when a skill's scope overlaps with default agent guidance or competing components—reinforcing (not replacing) the skill's description.`
+      },
+      {
+        id: `fc10`,
+        category: `Troubleshooting`,
+        front: `What are two common file-level causes of a skill silently failing Copilot Studio's load-time check?`,
+        back: `Invalid YAML front matter (such as unquoted colons in the description) and saving SKILL.md in a non-UTF-8 encoding (fix by saving as UTF-8 without a byte-order mark).`
+      }
+    ];
+
+    const SHORT_ANSWER_QUIZ = [
+      {
+        id: `q1`,
+        topic: `Runtime Anatomy`,
+        question: `What are the three runtime parts of a skill on the Microsoft Copilot harness, and what specific job does each perform?`,
+        answer: `A skill consists of a Name, a Description, and Markdown Instructions (optionally paired with supporting files). The Name is a unique, hyphenated lowercase identifier inside the agent, while the Description serves as a one-line, model-facing signal the orchestrator matches against user requests. Once activated, the Markdown Instructions guide the agent's task scope, step sequence, response formatting, edge cases, and tool usage.`
+      },
+      {
+        id: `q2`,
+        topic: `Component Boundaries`,
+        question: `Explain when an author should choose a workflow or a connected agent instead of designing a skill.`,
+        answer: `Choose a workflow when a process requires a fixed, deterministic sequence with strictly defined inputs and outputs that must run identically every time, which Markdown instructions cannot enforce as strictly. Choose a connected agent when the capability is separately owned and published with its own independent lifecycle, allowing your main agent to delegate to another team's agent rather than maintaining a local copy.`
+      },
+      {
+        id: `q3`,
+        topic: `Testing & Diagnostics`,
+        question: `During testing in the host agent's Preview tab, how do you determine whether to edit a skill's description versus its instructions?`,
+        answer: `If the skill fails to trigger on intended requests or triggers inappropriately on unrelated requests, edit the description first because the orchestrator's routing signal is too narrow, too broad, or overlapping. Conversely, if the skill activates reliably on the right requests but produces the wrong format, skips steps, or mishandles edge cases, edit the Markdown instructions and upload the fix via Replace.`
+      },
+      {
+        id: `q4`,
+        topic: `Instruction Portability`,
+        question: `Why must portable skill instructions restate assumed context rather than relying on the host agent's configuration?`,
+        answer: `Skills that implicitly rely on an original agent's default identity, tone, audience, or policy break as soon as they are uploaded into a different agent with different standing instructions. By restating required context and avoiding hard-coded references to a single agent's configuration inside the skill body, the skill remains self-contained and behaves consistently wherever it is deployed.`
+      },
+      {
+        id: `q5`,
+        topic: `Tools & Cost`,
+        question: `What two portability disciplines govern tool references inside skill instructions, and why do tool references affect cost?`,
+        answer: `To stay portable, instructions should reference tools by functional role rather than hard-coded internal names so other agents can satisfy the step with equivalent tools, and tool dependencies should be stated in the description or opening instructions before makers upload the skill. Because Copilot Studio uses usage-based billing (Copilot Credits) and each tool call adds an operation, instructions should only direct the tools the task strictly requires.`
+      },
+      {
+        id: `q6`,
+        topic: `Packaging Formats`,
+        question: `When should you ship a skill as a single SKILL.md file versus a ZIP package, and what trade-off does a ZIP introduce?`,
+        answer: `Ship a single SKILL.md file when the skill's behavior lives entirely in Markdown instructions and relies only on components the host agent already provides, making it easy to inspect, share, and update. Use a ZIP package (with SKILL.md at its root) only when the instructions reference supporting files such as scripts, templates, or reference documents, recognizing the extra maintenance burden of keeping all bundled files synchronized across agents.`
+      },
+      {
+        id: `q7`,
+        topic: `Dual-Signal Routing`,
+        question: `How do a skill's description and a host agent's own instructions collaborate at runtime to route requests accurately?`,
+        answer: `The skill's description acts as the primary routing signal that the orchestrator evaluates against incoming user requests. When a skill handles a specialized subset of requests that could otherwise conflict with the host agent's default guidance or competing components, naming the skill in the agent's own instructions serves as a secondary signal that resolves ambiguity without replacing the description.`
+      },
+      {
+        id: `q8`,
+        topic: `Enterprise Reuse`,
+        question: `Because each agent keeps its own copy of an uploaded skill, what governance patterns and promotion criteria guide organizational reuse?`,
+        answer: `Organizations manage distributed copies using a shared skill library (storing canonical versioned files) paired with a skill catalog that records named owners, consuming agents, and canonical descriptions. Before promoting a local skill to the shared library, teams weigh three criteria: a multi-agent reuse target, the portability of its dependencies, and a committed owner with a maintenance cadence.`
+      },
+      {
+        id: `q9`,
+        topic: `Harness Comparison`,
+        question: `How do skills on the Customer Conversation harness differ from skills on the Microsoft Copilot harness?`,
+        answer: `On the Microsoft Copilot harness, skills use a single Markdown-based definition (name, description, and instructions) created from blank, generated with AI, or uploaded as a file or ZIP. On the Customer Conversation harness, agents support two distinct types: Generative skills (Markdown instructions reasoned over dynamically) and Topic skills (deterministic, authored flows edited on the Copilot Studio topic canvas).`
+      },
+      {
+        id: `q10`,
+        topic: `Load-Time Troubleshooting`,
+        question: `Name three common reasons Copilot Studio silently skips an uploaded skill during load-time validation and explain how to fix each.`,
+        answer: `A skill is skipped if its YAML front matter is invalid (fix by quoting colons or metacharacters), if its description exceeds the catalog limit (fix by shortening to one concise line), or if SKILL.md is unreadable due to encoding (fix by saving as UTF-8 without a byte-order mark). Other load checks catch missing name/description fields, duplicate skill names within an agent, and corrupted package files.`
+      }
+    ];
+
+    const ESSAY_QUESTIONS = [
+      {
+        id: `e1`,
+        title: `Architecting the Component Boundary: Skills vs. Instructions, Tools, Workflows, and Connected Agents`,
+        prompt: `Analyze how skills fit into the six-component Microsoft Copilot harness model. Using concrete organizational scenarios (such as support escalations, API lookups, compliance checks, and cross-department delegation), argue how an architect should decide when to encapsulate behavior in a skill versus another component.`,
+        considerations: [
+          `Define the six components (agent instructions, skills, tools, workflows, knowledge, connected agents) and each component's runtime job and storage location.`,
+          `Explain the three unique value propositions of skills: reusability across agents, modularity within an agent, and portability outside any single agent configuration.`,
+          `Contrast positive cues for skills (repeatable, subset-scoped, multi-agent reuse) against explicit negative cues (one-off rules -> agent instructions; single action -> tool; strict deterministic I/O -> workflow; independent team ownership -> connected agent).`,
+          `Demonstrate composition: show how a skill choreographs tools and knowledge sources rather than replacing them.`
+        ]
+      },
+      {
+        id: `e2`,
+        title: `Designing for Cross-Agent Portability and Tool Decoupling`,
+        prompt: `A skill that performs reliably inside its original host agent frequently breaks when uploaded to a second team's agent. Explain the architectural causes of non-portable skills and formulate a comprehensive authoring checklist that eliminates hidden host dependencies and unnecessary execution costs.`,
+        considerations: [
+          `Contrast agent-local assumptions (inherited identity, tone, audience, policy) with the discipline of restating operating context explicitly inside the skill's Markdown body.`,
+          `Include the four structural elements of effective skill instructions: scope boundary, step-by-step sequence, response formatting rules, and edge-case/escalation handling.`,
+          `Analyze the design cost of tool coupling: hard-coded internal tool names fail in agents lacking that exact tool.`,
+          `Apply both tool portability rules—referencing tools by functional role and declaring dependencies in the description or opening instructions—and address the Copilot Credits cost of excessive tool fan-out.`
+        ]
+      },
+      {
+        id: `e3`,
+        title: `Packaging Strategy, Progressive Disclosure, and Built-in File Capabilities`,
+        prompt: `Evaluate the trade-offs between shipping a single SKILL.md file and a ZIP skill package, and discuss how custom skills relate to the Microsoft Copilot harness's progressive disclosure pattern and built-in document/data analysis skills.`,
+        considerations: [
+          `Explain progressive disclosure: skills follow an open specification that loads only relevant context when needed rather than crowding the agent's baseline prompt.`,
+          `Compare SKILL.md (pure instructions, easy inspection, rapid single-file replacement) against ZIP packages (root SKILL.md plus scripts, templates, or policy documents, with higher synchronization overhead).`,
+          `Review required YAML front matter fields (name, description) versus recommended Markdown instruction conventions, plus encoding/syntax traps (UTF-8 without BOM, quoting colons).`,
+          `Note the seven built-in document analysis formats (CSV, Word, HTML, Markdown, PDF, PowerPoint, Excel) and the Frontier Copilot Studio skill in Copilot Cowork so teams avoid reinventing native capabilities.`
+        ]
+      },
+      {
+        id: `e4`,
+        title: `Orchestration Routing and Systematic Diagnostic Testing in Multi-Skill Agents`,
+        prompt: `Why is testing a skill in isolation insufficient before deploying it to a production agent? Design a diagnostic testing and refinement workflow in Copilot Studio that resolves activation conflicts and execution errors without breaking existing agent capabilities.`,
+        considerations: [
+          `Explain why a multi-component host agent creates competition for user request phrasing across existing skills, tools, and standing instructions.`,
+          `Detail dual-signal routing: the skill's description is the primary orchestrator signal, while an explicit mention in the host agent's instructions acts as a secondary disambiguating signal.`,
+          `Contrast the two Preview-tab failure modes: false-positive/false-negative triggers (fix description first) versus valid trigger with flawed output/format/edge cases (fix instructions).`,
+          `Trace the iterative update loop: edit locally in a text editor, apply Replace (or re-share in preview sharing), and re-verify in Preview.`
+        ]
+      },
+      {
+        id: `e5`,
+        title: `Scaling Reuse: Governance, Promotion Criteria, and Quality Assurance Across Environments`,
+        prompt: `Because every host agent maintains its own copy of an uploaded skill, uncontrolled sharing leads to version drift. Propose an enterprise reuse and governance lifecycle covering environment portability, preview sharing mechanics, ownership, promotion criteria, and upload validation.`,
+        considerations: [
+          `Describe how the download-and-upload/replace cycle operates within and across environments without environment-specific skill packaging.`,
+          `Compare manual file exchange against Browse skills (preview) and Share (preview), noting snapshot references, update notifications, and the obligation to re-share after edits (plus downloading before deletion).`,
+          `Specify the two source-of-truth structures (Shared Skill Library and Skill Catalog with named owners) and the three promotion gates (reuse target, dependency portability, owner/maintenance cadence).`,
+          `Incorporate load-time quality checks (YAML validity, description length, uniqueness across an agent, UTF-8 without BOM, complete resource file writes) into the library intake process.`
+        ]
+      }
+    ];
+
+    const GLOSSARY_TERMS = [
+      { term: `Skill`, category: `Components`, def: `A portable, self-contained behavior module in Copilot Studio defined by a name, a model-facing description, and Markdown instructions (plus optional supporting files).` },
+      { term: `Microsoft Copilot Harness`, category: `Components`, def: `The agent execution harness that supports Markdown-based skills created from blank, generated with AI, or uploaded as a SKILL.md file or ZIP package, alongside built-in file-analysis skills.` },
+      { term: `Customer Conversation Harness`, category: `Components`, def: `An agent harness supporting two distinct skill types: Generative skills (Markdown instructions reasoned over dynamically) and Topic skills (deterministic, authored flows).` },
+      { term: `Orchestrator (Orchestration Runtime)`, category: `Orchestration & Testing`, def: `The runtime layer that evaluates incoming user messages against component descriptions to decide which skill, tool, or response path to activate.` },
+      { term: `SKILL.md`, category: `Authoring & Packaging`, def: `The standard Markdown file containing YAML front matter (name and description) and Markdown instructions; stands alone for pure-instruction skills or sits at the root of a ZIP package.` },
+      { term: `YAML Front Matter`, category: `Authoring & Packaging`, def: `The metadata block delimited by triple dashes (---) at the top of SKILL.md containing the required name and description key-value fields.` },
+      { term: `Skill Name`, category: `Authoring & Packaging`, def: `A unique, hyphenated identifier inside an agent using only lowercase letters, numbers, and hyphens (no leading or trailing hyphen), ideally describing the behavior rather than a trigger phrase.` },
+      { term: `Skill Description`, category: `Orchestration & Testing`, def: `A concise, single-line, model-facing summary serving as the primary routing signal the orchestrator matches against user requests.` },
+      { term: `Skill Instructions`, category: `Authoring & Packaging`, def: `The Markdown body guiding the agent while a skill is active—typically documenting task scope, step-by-step guidance, response formatting, edge cases, and tool directives.` },
+      { term: `ZIP Skill Package`, category: `Authoring & Packaging`, def: `A compressed bundle required when a skill ships supporting files (templates, scripts, reference policies) alongside a mandatory SKILL.md file at the archive root.` },
+      { term: `Progressive Disclosure`, category: `Orchestration & Testing`, def: `An open-specification design pattern used by skills so agents load only the specialized instructions and context they need, when they need them.` },
+      { term: `Agent Instructions`, category: `Components`, def: `Standing configuration on an individual agent defining its default identity, tone, overall scope, and optional secondary references to specific skills.` },
+      { term: `Tool`, category: `Components`, def: `An external action or service operation (connector, API, or MCP server) that an agent invokes; preferable over a skill for single external actions.` },
+      { term: `Workflow`, category: `Components`, def: `A deterministic sequence of steps with strictly defined inputs and outputs that executes identically every time, offering stricter control than Markdown instructions.` },
+      { term: `Knowledge Source`, category: `Components`, def: `Grounding data connected to an agent that a skill's instructions can direct the agent to consult before answering.` },
+      { term: `Connected Agent`, category: `Components`, def: `A separately owned, maintained, and published agent to which a main agent delegates specialized tasks rather than embedding a local skill copy.` },
+      { term: `Generative Skill`, category: `Components`, def: `A Markdown instruction-based skill in the Customer Conversation harness over which the agent reasons dynamically at runtime.` },
+      { term: `Topic Skill`, category: `Components`, def: `A deterministic, authored flow of steps and conditions in the Customer Conversation harness, edited on the Copilot Studio topic canvas.` },
+      { term: `Tool Coupling`, category: `Authoring & Packaging`, def: `The dependency created when skill instructions name a specific tool; hard-coding internal tool names restricts portability to agents exposing that exact tool.` },
+      { term: `Role-Based Tool Reference`, category: `Authoring & Packaging`, def: `A portability practice of referring to tools by what they do (role) rather than by internal name so adopting agents can fulfill the step with equivalent tools.` },
+      { term: `Dual-Signal Routing`, category: `Orchestration & Testing`, def: `Combining a skill's description (primary signal) with an explicit handoff mention inside the host agent's instructions (secondary signal) to disambiguate overlapping scope.` },
+      { term: `Built-in Document Analysis Skills`, category: `Components`, def: `Native Microsoft Copilot harness skills that extract and analyze CSV, Word, HTML, Markdown, PDF, PowerPoint, and Excel files without maker authoring.` },
+      { term: `Copilot Studio Built-in Skill (Frontier)`, category: `Components`, def: `A built-in skill enabling makers to build and manage Copilot Studio agents and workflows directly within Copilot Cowork.` },
+      { term: `Download-and-Replace Cycle`, category: `Reuse & Troubleshooting`, def: `The primary reuse and update workflow in which a skill is downloaded as SKILL.md or ZIP, uploaded to target agents, edited locally, and updated via Replace.` },
+      { term: `Shared Skill Library & Catalog`, category: `Reuse & Troubleshooting`, def: `Organizational source-of-truth patterns pairing a versioned repository of canonical skill files with a catalog tracking named owners, consuming agents, and descriptions.` },
+      { term: `Browse & Share Skills (Preview)`, category: `Reuse & Troubleshooting`, def: `Preview Copilot Studio capabilities for sharing skills with specific users or groups and adding snapshots that receive update notifications when the owner re-shares changes.` },
+      { term: `Copilot Credits`, category: `Authoring & Packaging`, def: `The usage-based billing unit consumed when building, testing, evaluating, and executing agent operations—affected by how many tool calls a skill triggers.` },
+      { term: `UTF-8 without BOM`, category: `Reuse & Troubleshooting`, def: `The required text file encoding for SKILL.md so Copilot Studio's load-time check can parse YAML front matter cleanly without skipping the skill as unreadable.` }
+    ];
+
+    /* ================================================================
+       PERSISTED APPLICATION STATE
+       ================================================================ */
+    const DEFAULT_STATE = {
+      carouselIndex: 0,
+      masteredCards: {},
+      quizAnswers: {},
+      essayNotes: {},
+      revealedAnswers: {},
+      glossaryCategory: `All`
+    };
+
+    let appState = {
+      carouselIndex: 0,
+      masteredCards: {},
+      quizAnswers: {},
+      essayNotes: {},
+      revealedAnswers: {},
+      glossaryCategory: `All`
+    };
+
+    let flippedCardState = {};
+
+    async function persistState() {
+      updateProgressPill();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          /* Safe non-blocking fallback if host rejects state */
+        }
+      }
+    }
+
+    function updateProgressPill() {
+      const pill = document.getElementById(`overall-progress-pill`);
+      if (!pill) return;
+      const masteredCount = Object.keys(appState.masteredCards || {}).filter(function (k) {
+        return appState.masteredCards[k] === true;
+      }).length;
+      const quizDraftedCount = SHORT_ANSWER_QUIZ.filter(function (q) {
+        const txt = (appState.quizAnswers && appState.quizAnswers[q.id]) ? appState.quizAnswers[q.id].trim() : ``;
+        return txt.length > 0;
+      }).length;
+      const span = pill.querySelector(`span`);
+      if (span) {
+        span.textContent = `${masteredCount}/${FLIPCARDS_DATA.length} Cards · ${quizDraftedCount}/${SHORT_ANSWER_QUIZ.length} Quiz`;
+      }
+    }
+
+    /* ================================================================
+       ACCORDIONS
+       ================================================================ */
+    function toggleAccordion(btn) {
+      if (!btn) return;
+      const panelId = btn.getAttribute(`aria-controls`);
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const isExpanded = btn.getAttribute(`aria-expanded`) === `true`;
+      const next = !isExpanded;
+      btn.setAttribute(`aria-expanded`, String(next));
+      if (panel) {
+        panel.classList.toggle(`is-open`, next);
+      }
+      if (panelId && panelId.indexOf(`ans-panel-`) === 0) {
+        const qId = panelId.replace(`ans-panel-`, ``);
+        appState.revealedAnswers[qId] = next;
+        persistState();
+      }
+    }
+
+    function setAllAccordions(containerId, expand) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const triggers = container.querySelectorAll(`.accordion-trigger`);
+      triggers.forEach(function (btn) {
+        const panelId = btn.getAttribute(`aria-controls`);
+        const panel = panelId ? document.getElementById(panelId) : null;
+        btn.setAttribute(`aria-expanded`, String(expand));
+        if (panel) {
+          panel.classList.toggle(`is-open`, expand);
+        }
+        if (panelId && panelId.indexOf(`ans-panel-`) === 0) {
+          const qId = panelId.replace(`ans-panel-`, ``);
+          appState.revealedAnswers[qId] = expand;
+        }
+      });
+      if (containerId === `answer-key-stack`) {
+        persistState();
+      }
+    }
+
+    /* ================================================================
+       CAROUSEL
+       ================================================================ */
+    function renderCarousel() {
+      const bar = document.getElementById(`carousel-steps-bar`);
+      const viewport = document.getElementById(`carousel-viewport`);
+      const counter = document.getElementById(`carousel-counter`);
+      const prevBtn = document.getElementById(`carousel-prev-btn`);
+      const nextBtn = document.getElementById(`carousel-next-btn`);
+      if (!bar || !viewport) return;
+
+      const idx = Math.max(0, Math.min(LIFECYCLE_STAGES.length - 1, appState.carouselIndex || 0));
+      appState.carouselIndex = idx;
+
+      bar.innerHTML = LIFECYCLE_STAGES.map(function (st, i) {
+        const activeAttr = i === idx ? `aria-current="step"` : ``;
+        return `<button type="button" class="carousel-step-btn" ${activeAttr} onclick="goToCarouselStage(${i})">${escapeHtml(st.num)} · ${escapeHtml(st.label.split(` · `)[1])}</button>`;
+      }).join(``);
+
+      const stage = LIFECYCLE_STAGES[idx];
+      const bulletsHtml = stage.bullets.map(function (b) {
+        return `<li>${escapeHtml(b)}</li>`;
+      }).join(``);
+
+      viewport.innerHTML = `
+        <div class="carousel-slide-header">
+          <span class="index-num">Stage ${escapeHtml(stage.num)}</span>
+          <span class="carousel-tag">${escapeHtml(stage.label)}</span>
+        </div>
+        <h3 class="sub-heading">${escapeHtml(stage.title)}</h3>
+        <p>${escapeHtml(stage.summary)}</p>
+        <ul>${bulletsHtml}</ul>
+        <div class="aside-box">
+          <div class="aside-title">${faSvg(`bulb`, `fa-icon--sm icon-warning`)} Key Design Check</div>
+          <p style="margin:0;">${escapeHtml(stage.cue)}</p>
+        </div>
+      `;
+
+      if (counter) {
+        counter.textContent = `Stage ${stage.num} of 0${LIFECYCLE_STAGES.length}`;
+      }
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === LIFECYCLE_STAGES.length - 1;
+    }
+
+    function goToCarouselStage(index) {
+      appState.carouselIndex = index;
+      renderCarousel();
+      persistState();
+    }
+
+    function stepCarousel(delta) {
+      const next = (appState.carouselIndex || 0) + delta;
+      if (next < 0 || next >= LIFECYCLE_STAGES.length) return;
+      appState.carouselIndex = next;
+      renderCarousel();
+      persistState();
+    }
+
+    /* ================================================================
+       FLIPCARDS
+       ================================================================ */
+    function renderFlipcards() {
+      const grid = document.getElementById(`flipcard-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = FLIPCARDS_DATA.map(function (card, index) {
+        const isFlipped = flippedCardState[card.id] === true;
+        const isMastered = appState.masteredCards && appState.masteredCards[card.id] === true;
+        const wrapClass = `flipcard-wrap${isFlipped ? ` is-flipped` : ``}${isMastered ? ` is-mastered` : ``}`;
+        const num = index + 1 < 10 ? `0${index + 1}` : `${index + 1}`;
+        const masteredBadge = isMastered
+          ? `<span class="flipcard-badge-mastered">${faSvg(`check`, `fa-icon--sm`)} Mastered</span>`
+          : `<span>Card ${num}</span>`;
+
+        return `
+          <div class="${wrapClass}" id="fc-wrap-${card.id}">
+            <div class="flipcard-inner">
+              <div class="flipcard-face flipcard-face--front">
+                <div class="flipcard-meta">
+                  <span>${escapeHtml(card.category)}</span>
+                  ${masteredBadge}
+                </div>
+                <p class="flipcard-prompt">${escapeHtml(card.front)}</p>
+                <div class="flipcard-actions">
+                  <button type="button" class="btn btn-primary" onclick="toggleFlipcard('${card.id}')">
+                    ${faSvg(`rotate`, `fa-icon--sm`)} Reveal Answer
+                  </button>
+                  <button type="button" class="btn btn-secondary${isMastered ? ` is-active` : ``}" onclick="toggleMasteredCard('${card.id}')">
+                    ${faSvg(`check`, `fa-icon--sm`)} ${isMastered ? `Mastered` : `Mark Mastered`}
+                  </button>
+                </div>
+              </div>
+              <div class="flipcard-face flipcard-face--back">
+                <div class="flipcard-meta">
+                  <span>Model Takeaway · ${escapeHtml(card.category)}</span>
+                  ${masteredBadge}
+                </div>
+                <p class="flipcard-answer">${escapeHtml(card.back)}</p>
+                <div class="flipcard-actions">
+                  <button type="button" class="btn btn-secondary" onclick="toggleFlipcard('${card.id}')">
+                    ${faSvg(`rotate`, `fa-icon--sm`)} Back to Prompt
+                  </button>
+                  <button type="button" class="btn btn-secondary${isMastered ? ` is-active` : ``}" onclick="toggleMasteredCard('${card.id}')">
+                    ${faSvg(`check`, `fa-icon--sm`)} ${isMastered ? `Mastered` : `Mark Mastered`}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function toggleFlipcard(cardId) {
+      flippedCardState[cardId] = !flippedCardState[cardId];
+      const wrap = document.getElementById(`fc-wrap-${cardId}`);
+      if (wrap) {
+        wrap.classList.toggle(`is-flipped`, flippedCardState[cardId]);
+      }
+    }
+
+    function flipAllCards(flipToBack) {
+      FLIPCARDS_DATA.forEach(function (card) {
+        flippedCardState[card.id] = flipToBack;
+        const wrap = document.getElementById(`fc-wrap-${card.id}`);
+        if (wrap) wrap.classList.toggle(`is-flipped`, flipToBack);
+      });
+    }
+
+    function toggleMasteredCard(cardId) {
+      if (!appState.masteredCards) appState.masteredCards = {};
+      appState.masteredCards[cardId] = !appState.masteredCards[cardId];
+      renderFlipcards();
+      persistState();
+    }
+
+    /* ================================================================
+       SHORT-ANSWER QUIZ & SEPARATE ANSWER KEY
+       ================================================================ */
+    function countSentences(text) {
+      const trimmed = (text || ``).trim();
+      if (!trimmed) return 0;
+      const matches = trimmed.split(/[.!?]+/).filter(function (part) {
+        return part.trim().length > 2;
+      });
+      return matches.length || 1;
+    }
+
+    function countWords(text) {
+      const trimmed = (text || ``).trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function sentenceStatusMarkup(text) {
+      const s = countSentences(text);
+      const w = countWords(text);
+      if (w === 0) {
+        return `<span class="sentence-badge">0 sentences · Aim for 2–3 sentences</span>`;
+      }
+      if (s >= 2 && s <= 3) {
+        return `<span class="sentence-badge sentence-badge--ok">${faSvg(`check`, `fa-icon--sm`)} ${s} sentences · ${w} words (Target met)</span>`;
+      }
+      return `<span class="sentence-badge sentence-badge--warn">${s} ${s === 1 ? `sentence` : `sentences`} · ${w} words (Target: 2–3)</span>`;
+    }
+
+    function renderQuizAndAnswerKey() {
+      const quizEl = document.getElementById(`quiz-container`);
+      const keyEl = document.getElementById(`answer-key-stack`);
+      if (!quizEl || !keyEl) return;
+
+      quizEl.innerHTML = SHORT_ANSWER_QUIZ.map(function (item, idx) {
+        const num = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+        const val = (appState.quizAnswers && appState.quizAnswers[item.id]) ? appState.quizAnswers[item.id] : ``;
+        return `
+          <article class="question-card" id="quiz-card-${item.id}">
+            <div class="question-header">
+              <div>
+                <span class="index-num">Question ${num} · ${escapeHtml(item.topic)}</span>
+                <h3 class="question-title">${escapeHtml(item.question)}</h3>
+              </div>
+              <a class="jump-link" href="#ans-item-${item.id}">
+                ${faSvg(`eye`, `fa-icon--sm icon-positive`)} Answer ${num}
+              </a>
+            </div>
+            <label class="field-label" for="quiz-input-${item.id}">Your response (2–3 sentences)</label>
+            <textarea id="quiz-input-${item.id}" class="study-textarea" placeholder="Write a 2–3 sentence explanation grounded in the study guide…" oninput="handleQuizInput('${item.id}', this.value)">${escapeHtml(val)}</textarea>
+            <div class="field-footer">
+              <div id="quiz-status-${item.id}">${sentenceStatusMarkup(val)}</div>
+              <span>Saved automatically</span>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      renderAnswerKeyEntries();
+    }
+
+    function renderAnswerKeyEntries() {
+      const keyEl = document.getElementById(`answer-key-stack`);
+      if (!keyEl) return;
+
+      keyEl.innerHTML = SHORT_ANSWER_QUIZ.map(function (item, idx) {
+        const num = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
+        const isOpen = appState.revealedAnswers && appState.revealedAnswers[item.id] === true;
+        const userDraft = (appState.quizAnswers && appState.quizAnswers[item.id]) ? appState.quizAnswers[item.id].trim() : ``;
+        const draftBlock = userDraft
+          ? `<div class="answer-compare"><p class="answer-compare-label">Your Drafted Answer</p><p style="margin:0;">${escapeHtml(userDraft)}</p></div>`
+          : ``;
+
+        return `
+          <article class="accordion-item" id="ans-item-${item.id}">
+            <button type="button" class="accordion-trigger" aria-expanded="${isOpen ? `true` : `false`}" aria-controls="ans-panel-${item.id}" onclick="toggleAccordion(this)">
+              <span class="accordion-trigger-main">
+                <span class="index-num">Key ${num}</span>
+                <span>${escapeHtml(item.question)}</span>
+              </span>
+              ${faSvg(`chevronDown`, `accordion-chevron`)}
+            </button>
+            <div class="accordion-panel${isOpen ? ` is-open` : ``}" id="ans-panel-${item.id}">
+              <div class="model-answer-box">
+                <p class="model-answer-label">${faSvg(`check`, `fa-icon--sm`)} Model Answer (2–3 Sentences)</p>
+                <p style="margin:0;">${escapeHtml(item.answer)}</p>
+              </div>
+              ${draftBlock}
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function handleQuizInput(qId, value) {
+      if (!appState.quizAnswers) appState.quizAnswers = {};
+      appState.quizAnswers[qId] = value;
+      const statusEl = document.getElementById(`quiz-status-${qId}`);
+      if (statusEl) {
+        statusEl.innerHTML = sentenceStatusMarkup(value);
+      }
+      renderAnswerKeyEntries();
+      persistState();
+    }
+
+    /* ================================================================
+       ESSAY QUESTIONS & KEY CONSIDERATIONS
+       ================================================================ */
+    function renderEssays() {
+      const container = document.getElementById(`essay-container`);
+      if (!container) return;
+
+      container.innerHTML = ESSAY_QUESTIONS.map(function (essay, idx) {
+        const num = `0${idx + 1}`;
+        const savedNote = (appState.essayNotes && appState.essayNotes[essay.id]) ? appState.essayNotes[essay.id] : ``;
+        const pointsHtml = essay.considerations.map(function (pt) {
+          return `<li>${escapeHtml(pt)}</li>`;
+        }).join(``);
+
+        return `
+          <article class="question-card">
+            <div class="question-header">
+              <div>
+                <span class="index-num">Essay Prompt ${num}</span>
+                <h3 class="question-title">${escapeHtml(essay.title)}</h3>
+              </div>
+            </div>
+            <p>${escapeHtml(essay.prompt)}</p>
+
+            <div class="accordion-item" style="margin-top: var(--space-md);">
+              <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="essay-panel-${essay.id}" onclick="toggleAccordion(this)">
+                <span class="accordion-trigger-main">
+                  ${faSvg(`bulb`, `fa-icon--sm icon-warning`)}
+                  <span>Draft Key Considerations to Include</span>
+                </span>
+                ${faSvg(`chevronDown`, `accordion-chevron`)}
+              </button>
+              <div class="accordion-panel" id="essay-panel-${essay.id}">
+                <ul style="margin:0; padding-left: var(--space-lg);">${pointsHtml}</ul>
+              </div>
+            </div>
+
+            <label class="field-label" for="essay-note-${essay.id}">Your Essay Outline &amp; Thesis Notes</label>
+            <textarea id="essay-note-${essay.id}" class="study-textarea" placeholder="Sketch your thesis statement, component examples, and supporting evidence…" oninput="handleEssayInput('${essay.id}', this.value)">${escapeHtml(savedNote)}</textarea>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function handleEssayInput(essayId, value) {
+      if (!appState.essayNotes) appState.essayNotes = {};
+      appState.essayNotes[essayId] = value;
+      persistState();
+    }
+
+    /* ================================================================
+       GLOSSARY (SEARCHABLE & FILTERABLE)
+       ================================================================ */
+    const GLOSSARY_CATEGORIES = [
+      `All`,
+      `Components`,
+      `Authoring & Packaging`,
+      `Orchestration & Testing`,
+      `Reuse & Troubleshooting`
+    ];
+
+    function renderGlossaryControls() {
+      const catBar = document.getElementById(`glossary-category-bar`);
+      if (!catBar) return;
+      const activeCat = appState.glossaryCategory || `All`;
+      catBar.innerHTML = GLOSSARY_CATEGORIES.map(function (cat) {
+        const activeCls = cat === activeCat ? ` is-active` : ``;
+        return `<button type="button" class="btn btn-secondary${activeCls}" onclick="setGlossaryCategory('${cat}')">${escapeHtml(cat)}</button>`;
+      }).join(``);
+    }
+
+    function setGlossaryCategory(cat) {
+      appState.glossaryCategory = cat;
+      renderGlossaryControls();
+      renderGlossaryList();
+      persistState();
+    }
+
+    function updateGlossaryFilter() {
+      renderGlossaryList();
+    }
+
+    function clearGlossaryFilters() {
+      const input = document.getElementById(`glossary-search`);
+      if (input) input.value = ``;
+      appState.glossaryCategory = `All`;
+      renderGlossaryControls();
+      renderGlossaryList();
+      persistState();
+    }
+
+    function renderGlossaryList() {
+      const grid = document.getElementById(`glossary-grid`);
+      const input = document.getElementById(`glossary-search`);
+      if (!grid) return;
+
+      const query = input ? input.value.trim().toLowerCase() : ``;
+      const activeCat = appState.glossaryCategory || `All`;
+
+      const filtered = GLOSSARY_TERMS.filter(function (entry) {
+        const matchesCat = activeCat === `All` || entry.category === activeCat;
+        const matchesQuery = !query
+          || entry.term.toLowerCase().indexOf(query) !== -1
+          || entry.def.toLowerCase().indexOf(query) !== -1;
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3 class="sub-heading">${faSvg(`search`, `fa-icon--sm icon-accent`)} No matching glossary terms</h3>
+            <p>No terms matched your current search query and category filter.</p>
+            <button type="button" class="btn btn-primary" onclick="clearGlossaryFilters()">Clear Glossary Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (entry) {
+        return `
+          <article class="glossary-card">
+            <div class="glossary-card-top">
+              <h3 class="glossary-term">${escapeHtml(entry.term)}</h3>
+              <span class="glossary-cat">${escapeHtml(entry.category)}</span>
+            </div>
+            <p class="glossary-def">${escapeHtml(entry.def)}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    /* ================================================================
+       INLINE TWO-STEP RESET (NO confirm()/alert())
+       ================================================================ */
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      const msgEl = document.getElementById(`reset-status-msg`);
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        if (msgEl) msgEl.textContent = `Warning: this clears your quiz drafts, essay outlines, and card mastery.`;
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `${faSvg(`rotate`, `fa-icon--sm`)} Reset Study Progress`;
+      appState = {
+        carouselIndex: 0,
+        masteredCards: {},
+        quizAnswers: {},
+        essayNotes: {},
+        revealedAnswers: {},
+        glossaryCategory: `All`
+      };
+      flippedCardState = {};
+      renderAllInteractiveSections();
+      persistState();
+      if (msgEl) msgEl.textContent = `All study progress has been reset.`;
+    }
+
+    function renderAllInteractiveSections() {
+      renderCarousel();
+      renderFlipcards();
+      renderQuizAndAnswerKey();
+      renderEssays();
+      renderGlossaryControls();
+      renderGlossaryList();
+      updateProgressPill();
+    }
+
+    /* ================================================================
+       STARTUP & SHIM HYDRATION
+       ================================================================ */
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              carouselIndex: typeof saved.carouselIndex === `number` ? saved.carouselIndex : 0,
+              masteredCards: saved.masteredCards || {},
+              quizAnswers: saved.quizAnswers || {},
+              essayNotes: saved.essayNotes || {},
+              revealedAnswers: saved.revealedAnswers || {},
+              glossaryCategory: saved.glossaryCategory || `All`
+            };
+          }
+        } catch (err) {
+          /* Continue with clean default state */
+        }
+      }
+
+      renderAllInteractiveSections();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
